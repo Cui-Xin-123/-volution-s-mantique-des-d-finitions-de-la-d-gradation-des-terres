@@ -1,0 +1,27 @@
+"""
+Nettoyage simple d'un corpus de définitions sur la dégradation des terres.
+"""
+
+from pathlib import Path
+import re
+import pandas as pd
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+DATA_PATH = BASE_DIR / "data" / "land_degradation_definitions_sample.csv"
+OUTPUT_PATH = BASE_DIR / "outputs" / "cleaned_definitions.csv"
+
+def clean_text(text: str) -> str:
+    text = text.lower()
+    text = re.sub(r"[^a-zA-Z\s-]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+def main() -> None:
+    df = pd.read_csv(DATA_PATH)
+    df["clean_definition"] = df["definition"].astype(str).apply(clean_text)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUTPUT_PATH, index=False)
+    print(f"Corpus nettoyé sauvegardé : {OUTPUT_PATH}")
+
+if __name__ == "__main__":
+    main()
